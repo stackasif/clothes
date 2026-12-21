@@ -91,8 +91,15 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
     };
   }, [updateScrollMeta]);
 
-  // Smooth fade when detail view opens
+  // Smooth fade when detail view opens & clear any stuck focus inside the rack
   useEffect(() => {
+    if (
+      typeof document !== "undefined" &&
+      sectionRef.current?.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+
     if (!sectionRef.current) return;
     const reduced = prefersReducedMotion();
 
@@ -224,6 +231,7 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
 
   const handleSelectItem = (idx) => {
     if (dragStateRef.current.moved) return;
+    setHoveredIdx(null);
     onSelectProduct(idx);
   };
 
@@ -306,9 +314,12 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
                   }}
                   type="button"
                   onClick={() => handleSelectItem(idx)}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                  onFocus={() => setHoveredIdx(idx)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(idx);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") setHoveredIdx(null);
+                  }}
                   onBlur={() => setHoveredIdx(null)}
                   aria-label={`View ${product.name} (${product.subtitle})`}
                   className="group relative flex w-[148px] shrink-0 snap-start cursor-pointer flex-col items-center bg-transparent px-0.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A] sm:w-[182px] md:w-[228px] md:px-1 lg:w-[258px] xl:w-[278px]"
