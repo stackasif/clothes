@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
-  const [mobileIdx, setMobileIdx] = useState(0);
-  const [mobileView, setMobileView] = useState("front");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -17,8 +15,6 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
   const scrollerRef = useRef(null);
   const railRef = useRef(null);
   const itemRefs = useRef([]);
-  const mobileImgRef = useRef(null);
-  const touchStartX = useRef(null);
 
   const dragStateRef = useRef({
     active: false,
@@ -74,12 +70,12 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
 
       gsap.fromTo(
         itemRefs.current.filter(Boolean).slice(0, 8),
-        { opacity: 0, y: 26 },
+        { opacity: 0, y: 24 },
         {
           opacity: 1,
           y: 0,
           duration: 0.72,
-          stagger: 0.06,
+          stagger: 0.055,
           delay: 0.1,
           ease: "power3.out",
         }
@@ -130,7 +126,6 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
 
       e.preventDefault();
 
-      // Multiply wheel delta slightly so scrolling feels responsive & tactile
       const nextTarget = Math.max(
         0,
         Math.min(maxScroll, el.scrollLeft + delta * 1.45)
@@ -188,9 +183,9 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
     });
   };
 
-  // Drag-to-swap pointer handlers
+  // Drag-to-swap pointer handlers (desktop mouse drag; touch uses native smooth momentum scroll)
   const handlePointerDown = (e) => {
-    if (e.button !== 0) return;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     const el = scrollerRef.current;
     if (!el) return;
     if (scrollTweenRef.current) scrollTweenRef.current.kill();
@@ -222,7 +217,6 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
     if (!dragStateRef.current.active) return;
     dragStateRef.current.active = false;
     setIsDragging(false);
-    // Keep `moved` for the immediate click event check, reset on next tick
     setTimeout(() => {
       dragStateRef.current.moved = false;
     }, 0);
@@ -233,51 +227,28 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
     onSelectProduct(idx);
   };
 
-  // Mobile swipe transition
-  const switchMobile = (nextIdx) => {
-    setMobileIdx(nextIdx);
-    setMobileView("front");
-
-    if (!prefersReducedMotion() && mobileImgRef.current) {
-      gsap.fromTo(
-        mobileImgRef.current,
-        { opacity: 0, y: 10, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }
-      );
-    }
-  };
-
-  const handleMobileTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleMobileTouchEnd = (e) => {
-    if (touchStartX.current === null) return;
-    const delta = e.changedTouches[0].clientX - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(delta) > 42) {
-      if (delta > 0) switchMobile((mobileIdx - 1 + total) % total);
-      else switchMobile((mobileIdx + 1) % total);
-    }
-  };
-
-  const activeMobile = products[mobileIdx];
-
   return (
     <section
       ref={sectionRef}
       className="relative flex min-h-0 flex-1 flex-col justify-center pb-14 pt-4 md:pb-16"
       aria-label="Digital clothing showroom"
     >
-      {/* ─── DESKTOP & TABLET CONTINUOUS SCROLL-TO-SWAP RACK ─── */}
-      <div className="relative hidden w-full flex-col justify-center md:flex">
-        {/* Left / Right edge step arrows */}
+      {/* Mobile subtle intro label above hanging rack */}
+      <div className="mb-4 px-5 text-center md:hidden">
+        <p className="font-mono text-[10px] tracking-[0.22em] text-[#0A0A0A]/50 uppercase">
+          Archive 04 — Hanging Rail
+        </p>
+      </div>
+
+      {/* ─── UNIFIED RESPONSIVE SCROLL-TO-SWAP HANGING RACK (Mobile + Tablet + Desktop) ─── */}
+      <div className="relative flex w-full flex-col justify-center">
+        {/* Left / Right edge step arrows (tablet & desktop) */}
         <button
           type="button"
           onClick={() => scrollByStep(-1)}
           aria-label="Scroll rack left"
           disabled={!canScrollLeft}
-          className={`absolute left-4 top-[44%] z-30 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#0A0A0A]/18 bg-[#F5F2EB]/90 text-[#0A0A0A] backdrop-blur-[2px] transition-all duration-300 lg:left-6 ${
+          className={`absolute left-4 top-[42%] z-30 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#0A0A0A]/18 bg-[#F5F2EB]/90 text-[#0A0A0A] backdrop-blur-[2px] transition-all duration-300 md:flex lg:left-6 ${
             canScrollLeft
               ? "opacity-100 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#F5F2EB]"
               : "pointer-events-none opacity-25"
@@ -291,7 +262,7 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
           onClick={() => scrollByStep(1)}
           aria-label="Scroll rack right"
           disabled={!canScrollRight}
-          className={`absolute right-4 top-[44%] z-30 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#0A0A0A]/18 bg-[#F5F2EB]/90 text-[#0A0A0A] backdrop-blur-[2px] transition-all duration-300 lg:right-6 ${
+          className={`absolute right-4 top-[42%] z-30 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#0A0A0A]/18 bg-[#F5F2EB]/90 text-[#0A0A0A] backdrop-blur-[2px] transition-all duration-300 md:flex lg:right-6 ${
             canScrollRight
               ? "opacity-100 hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#F5F2EB]"
               : "pointer-events-none opacity-25"
@@ -309,7 +280,7 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
           onPointerUp={endDrag}
           onPointerLeave={endDrag}
           onPointerCancel={endDrag}
-          className={`no-scrollbar relative w-full overflow-x-auto px-14 select-none lg:px-20 ${
+          className={`no-scrollbar relative w-full snap-x snap-proximity overflow-x-auto px-4 select-none sm:px-8 md:snap-none md:px-14 lg:px-20 ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
@@ -318,7 +289,7 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
             <div
               ref={railRef}
               className="pointer-events-none absolute -left-8 -right-8 z-0 h-[1.5px] bg-[#0A0A0A]/24"
-              style={{ top: "1.95%" }}
+              style={{ top: "2.3%" }}
               aria-hidden="true"
             />
 
@@ -340,7 +311,7 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
                   onFocus={() => setHoveredIdx(idx)}
                   onBlur={() => setHoveredIdx(null)}
                   aria-label={`View ${product.name} (${product.subtitle})`}
-                  className="group relative flex w-[235px] shrink-0 cursor-pointer flex-col items-center bg-transparent px-1 text-left outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A] lg:w-[258px] xl:w-[278px]"
+                  className="group relative flex w-[148px] shrink-0 snap-start cursor-pointer flex-col items-center bg-transparent px-0.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-[#0A0A0A] sm:w-[182px] md:w-[228px] md:px-1 lg:w-[258px] xl:w-[278px]"
                   style={{
                     opacity: isDimmed ? 0.42 : 1,
                     transition: "opacity 320ms ease",
@@ -359,18 +330,18 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
                     />
                   </div>
 
-                  {/* Subtle caption revealed on hover/focus */}
+                  {/* Subtle caption: compact visible on mobile, reveal on hover for desktop */}
                   <div
-                    className={`mt-4 flex flex-col items-center text-center transition-all duration-300 ${
+                    className={`mt-3 flex flex-col items-center px-1 text-center transition-all duration-300 md:mt-4 ${
                       isActive
                         ? "translate-y-0 opacity-100"
-                        : "translate-y-1.5 opacity-60 lg:opacity-0"
+                        : "opacity-80 md:translate-y-1.5 md:opacity-60 lg:opacity-0"
                     }`}
                   >
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#0A0A0A]/50 uppercase">
-                      {product.index} · {product.subtitle}
+                    <span className="font-mono text-[9px] tracking-[0.18em] text-[#0A0A0A]/55 uppercase md:text-[10px] md:tracking-[0.2em]">
+                      {product.index} · {product.price}
                     </span>
-                    <span className="mt-1 whitespace-nowrap text-xs font-medium tracking-[-0.01em] text-[#0A0A0A]">
+                    <span className="mt-0.5 max-w-[136px] truncate text-[11px] font-medium tracking-[-0.01em] text-[#0A0A0A] md:mt-1 md:max-w-none md:whitespace-nowrap md:text-xs">
                       {product.name}
                     </span>
                   </div>
@@ -380,138 +351,51 @@ export default function ShowroomRack({ products, onSelectProduct, isDetailOpen }
           </div>
         </div>
 
-        {/* Minimal Rail Progress Track & Instruction */}
-        <div className="mx-auto mt-8 flex w-full max-w-[360px] flex-col items-center gap-3 px-4">
-          <div className="relative h-[1.5px] w-full overflow-hidden bg-[#0A0A0A]/14">
-            <div
-              className="absolute top-0 bottom-0 left-0 bg-[#0A0A0A] transition-[width] duration-150"
-              style={{
-                width: `${Math.max(18, scrollProgress * 100)}%`,
-              }}
-            />
-          </div>
-          <p className="font-mono text-[10px] tracking-[0.22em] text-[#0A0A0A]/48 uppercase">
-            Scroll or drag rail · {total} Pieces
-          </p>
-        </div>
-      </div>
-
-      {/* ─── MOBILE PORTRAIT SWIPEABLE SHOWCASE ─── */}
-      <div
-        className="flex flex-1 flex-col items-center justify-center px-5 md:hidden"
-        onTouchStart={handleMobileTouchStart}
-        onTouchEnd={handleMobileTouchEnd}
-      >
-        <div className="relative w-full max-w-[330px]">
-          <button
-            type="button"
-            onClick={() => onSelectProduct(mobileIdx)}
-            aria-label={`Open ${activeMobile.name} detail view`}
-            className="relative z-10 block w-full cursor-pointer bg-transparent outline-none"
-          >
-            <div
-              ref={mobileImgRef}
-              className="relative mx-auto w-full"
-              style={{ aspectRatio: "4 / 5", maxHeight: "52vh" }}
+        {/* Minimal Mobile Arrow Buttons + Progress Track */}
+        <div className="mx-auto mt-7 flex w-full max-w-[360px] flex-col items-center gap-3 px-6 md:mt-8">
+          <div className="flex w-full items-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollByStep(-1)}
+              aria-label="Scroll rail left"
+              disabled={!canScrollLeft}
+              className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 text-[#0A0A0A] transition-opacity md:hidden ${
+                canScrollLeft ? "opacity-100" : "opacity-25"
+              }`}
             >
-              {/* Subtle top rail for mobile */}
+              <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </button>
+
+            <div className="relative h-[1.5px] w-full overflow-hidden bg-[#0A0A0A]/14">
               <div
-                className="pointer-events-none absolute -left-4 -right-4 z-0 h-[1.5px] bg-[#0A0A0A]/22"
-                style={{ top: "3.2%" }}
-                aria-hidden="true"
-              />
-              <img
-                src={
-                  mobileView === "front"
-                    ? activeMobile.frontImage
-                    : activeMobile.backImage
-                }
-                alt={`${activeMobile.name} — ${mobileView} view`}
-                draggable={false}
-                className="relative z-10 h-full w-full select-none object-contain object-top"
+                className="absolute top-0 bottom-0 left-0 bg-[#0A0A0A] transition-[width] duration-150"
+                style={{
+                  width: `${Math.max(18, scrollProgress * 100)}%`,
+                }}
               />
             </div>
-          </button>
-        </div>
 
-        {/* Active Mobile Product Title */}
-        <div className="mt-4 text-center">
-          <p className="font-mono text-[10px] tracking-[0.2em] text-[#0A0A0A]/50 uppercase">
-            {activeMobile.index} / {String(total).padStart(2, "0")} ·{" "}
-            {activeMobile.category}
-          </p>
-          <h2 className="mt-1 text-lg font-medium tracking-[-0.02em] text-[#0A0A0A]">
-            {activeMobile.name}
-          </h2>
-          <p className="mt-0.5 text-xs text-[#0A0A0A]/60">
-            {activeMobile.subtitle} — {activeMobile.price}
-          </p>
-        </div>
-
-        {/* Mobile Controls */}
-        <div className="mt-5 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => switchMobile((mobileIdx - 1 + total) % total)}
-            aria-label="Previous garment"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 text-[#0A0A0A]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
-          </button>
-
-          <div
-            className="inline-flex border border-[#0A0A0A]/20 bg-[#F5F2EB]"
-            role="group"
-            aria-label="Front or back view"
-          >
             <button
               type="button"
-              onClick={() => setMobileView("front")}
-              className={`cursor-pointer px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${
-                mobileView === "front"
-                  ? "bg-[#0A0A0A] text-[#F5F2EB]"
-                  : "text-[#0A0A0A]/65"
+              onClick={() => scrollByStep(1)}
+              aria-label="Scroll rail right"
+              disabled={!canScrollRight}
+              className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 text-[#0A0A0A] transition-opacity md:hidden ${
+                canScrollRight ? "opacity-100" : "opacity-25"
               }`}
             >
-              Front
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileView("back")}
-              className={`cursor-pointer border-l border-[#0A0A0A]/20 px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${
-                mobileView === "back"
-                  ? "bg-[#0A0A0A] text-[#F5F2EB]"
-                  : "text-[#0A0A0A]/65"
-              }`}
-            >
-              Back
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => switchMobile((mobileIdx + 1) % total)}
-            aria-label="Next garment"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 text-[#0A0A0A]"
-          >
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onSelectProduct(mobileIdx)}
-          className="mt-4 cursor-pointer border-b border-[#0A0A0A] pb-0.5 font-mono text-[10px] font-semibold tracking-[0.2em] text-[#0A0A0A] uppercase"
-        >
-          Inspect Piece
-        </button>
-
-        {/* Minimal mobile progress bar */}
-        <div className="mt-5 h-[1.5px] w-36 overflow-hidden bg-[#0A0A0A]/15">
-          <div
-            className="h-full bg-[#0A0A0A] transition-all duration-300"
-            style={{ width: `${((mobileIdx + 1) / total) * 100}%` }}
-          />
+          <p className="font-mono text-[9px] tracking-[0.2em] text-[#0A0A0A]/50 uppercase md:text-[10px] md:tracking-[0.22em]">
+            <span className="md:hidden">
+              Swipe rail · Tap any piece for 3D view
+            </span>
+            <span className="hidden md:inline">
+              Scroll or drag rail · {total} Pieces
+            </span>
+          </p>
         </div>
       </div>
     </section>
