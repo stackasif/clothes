@@ -20,13 +20,75 @@ export default function ShowroomExperience() {
 
   const toastTimerRef = useRef(null);
   const toastRef = useRef(null);
+  // Tracks whether a detail/menu overlay history entry is currently active
+  const overlayHistoryActiveRef = useRef(false);
 
   const isDetailOpen = selectedIndex !== null;
 
-  const goHome = useCallback(() => {
+  const openProduct = useCallback((idx) => {
+    setSelectedIndex(idx);
+    if (typeof window !== "undefined") {
+      if (!overlayHistoryActiveRef.current) {
+        window.history.pushState(
+          { showroomView: "detail", index: idx },
+          "",
+          `#${PRODUCTS[idx].id}`
+        );
+        overlayHistoryActiveRef.current = true;
+      } else {
+        window.history.replaceState(
+          { showroomView: "detail", index: idx },
+          "",
+          `#${PRODUCTS[idx].id}`
+        );
+      }
+    }
+  }, []);
+
+  const changeProduct = useCallback((nextIdx) => {
+    setSelectedIndex(nextIdx);
+    if (typeof window !== "undefined" && overlayHistoryActiveRef.current) {
+      window.history.replaceState(
+        { showroomView: "detail", index: nextIdx },
+        "",
+        `#${PRODUCTS[nextIdx].id}`
+      );
+    }
+  }, []);
+
+  const openMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(true);
+    if (typeof window !== "undefined" && !overlayHistoryActiveRef.current) {
+      window.history.pushState({ showroomView: "menu" }, "", "#menu");
+      overlayHistoryActiveRef.current = true;
+    }
+  }, []);
+
+  const closeOverlaysState = useCallback(() => {
     setIsMobileMenuOpen(false);
     setAvailabilityProduct(null);
     setSelectedIndex(null);
+  }, []);
+
+  const goHome = useCallback(() => {
+    closeOverlaysState();
+    if (typeof window !== "undefined" && overlayHistoryActiveRef.current) {
+      overlayHistoryActiveRef.current = false;
+      window.history.back();
+    }
+  }, [closeOverlaysState]);
+
+  // Handle mobile hardware back button / edge-swipe back / browser Back button
+  useEffect(() => {
+    const handlePopState = () => {
+      overlayHistoryActiveRef.current = false;
+      setAvailabilityProduct(null);
+      setIsMobileMenuOpen(false);
+      setSelectedIndex(null);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const showToast = useCallback((type, productName) => {
@@ -105,7 +167,7 @@ export default function ShowroomExperience() {
           </span>
           <button
             type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
+            onClick={openMobileMenu}
             aria-label="Open mobile menu"
             className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 bg-[#F5F2EB] text-[#0A0A0A] transition-colors hover:bg-[#7BFF00] md:hidden"
           >
@@ -117,7 +179,7 @@ export default function ShowroomExperience() {
       {/* Main Horizontal Hanging Rack (Mobile + Tablet + Desktop) */}
       <ShowroomRack
         products={PRODUCTS}
-        onSelectProduct={(idx) => setSelectedIndex(idx)}
+        onSelectProduct={openProduct}
         isDetailOpen={isDetailOpen}
       />
 
@@ -126,7 +188,7 @@ export default function ShowroomExperience() {
         <GarmentDetail
           products={PRODUCTS}
           activeIndex={selectedIndex}
-          onChangeIndex={(nextIdx) => setSelectedIndex(nextIdx)}
+          onChangeIndex={changeProduct}
           onClose={goHome}
           onOpenAvailability={(product) => setAvailabilityProduct(product)}
           isAvailabilityOpen={Boolean(availabilityProduct)}
@@ -145,7 +207,7 @@ export default function ShowroomExperience() {
       {/* Full-Screen Neon-Green Mobile Menu */}
       <MobileMenu
         isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
+        onClose={goHome}
         onGoHome={goHome}
       />
 
