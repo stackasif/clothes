@@ -143,10 +143,10 @@ export default function Preloader({ onComplete }) {
         {/* Welcome Headline */}
         <h1
           ref={lineRef}
-          className="mt-3 max-w-2xl text-center font-sans text-2xl font-normal leading-snug tracking-[-0.02em] text-[#F5F2EB]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
+          className="mt-3 max-w-md text-center font-sans text-base font-normal leading-snug tracking-[-0.015em] text-[#F5F2EB]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-xl"
         >
           Welcome to{" "}
-          <span className="mx-1 inline-block -skew-x-6 bg-[#7BFF00] px-2.5 py-0.5 font-semibold italic tracking-[-0.03em] text-[#0A0A0A] shadow-[0_8px_28px_-6px_rgba(123,255,0,0.45)] sm:px-3.5">
+          <span className="mx-0.5 inline-block -skew-x-6 bg-[#7BFF00] px-2 py-0.5 font-semibold italic tracking-[-0.02em] text-[#0A0A0A] shadow-[0_6px_20px_-6px_rgba(123,255,0,0.45)] sm:px-2.5">
             Sarfraz Clothing
           </span>{" "}
           Store
@@ -154,13 +154,13 @@ export default function Preloader({ onComplete }) {
 
         <p
           ref={subRef}
-          className="mt-1.5 font-mono text-[10px] tracking-[0.26em] text-[#F5F2EB]/75 uppercase sm:text-[11px]"
+          className="mt-1.5 font-mono text-[9px] tracking-[0.22em] text-[#F5F2EB]/70 uppercase"
         >
           Archive 04 — Digital Showroom
         </p>
 
         {/* Hairline Neon-Green Loading Bar & Counter */}
-        <div className="mt-6 w-full max-w-[260px]">
+        <div className="mt-5 w-full max-w-[200px]">
           <div className="relative h-[1.5px] w-full overflow-hidden bg-[#F5F2EB]/25">
             <div
               ref={barRef}
@@ -170,7 +170,7 @@ export default function Preloader({ onComplete }) {
           </div>
           <div
             ref={counterRef}
-            className="mt-3 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#F5F2EB]/80 uppercase"
+            className="mt-2 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-[#F5F2EB]/75 uppercase"
           >
             <span>Loading Rack</span>
             <span className="tabular-nums text-[#7BFF00]">
