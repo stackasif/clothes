@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Menu } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import ShowroomRack from "./ShowroomRack";
 import GarmentDetail from "./GarmentDetail";
@@ -8,12 +9,20 @@ import AvailabilityPanel from "./AvailabilityPanel";
 import Ticker from "./Ticker";
 import Preloader from "./Preloader";
 import BrandLogo from "./BrandLogo";
+import MobileMenu from "./MobileMenu";
 
 export default function ShowroomExperience() {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [availabilityProduct, setAvailabilityProduct] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isDetailOpen = selectedIndex !== null;
+
+  const goHome = () => {
+    setIsMobileMenuOpen(false);
+    setAvailabilityProduct(null);
+    setSelectedIndex(null);
+  };
 
   return (
     <div className="showroom-canvas relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#F5F2EB] text-[#0A0A0A]">
@@ -40,9 +49,19 @@ export default function ShowroomExperience() {
           Archive 04 — Digital Showroom
         </p>
 
-        <span className="font-mono text-[10px] tracking-[0.2em] text-[#0A0A0A]/65 uppercase">
-          {String(PRODUCTS.length).padStart(2, "0")} Pieces
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-[10px] tracking-[0.2em] text-[#0A0A0A]/65 uppercase">
+            {String(PRODUCTS.length).padStart(2, "0")} Pieces
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Open mobile menu"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center border border-[#0A0A0A]/20 bg-[#F5F2EB] text-[#0A0A0A] transition-colors hover:bg-[#7BFF00] md:hidden"
+          >
+            <Menu className="h-4 w-4" strokeWidth={1.7} />
+          </button>
+        </div>
       </header>
 
       {/* Main Horizontal Rack (Desktop/Tablet) & Swipeable Showcase (Mobile) */}
@@ -74,6 +93,13 @@ export default function ShowroomExperience() {
           onClose={() => setAvailabilityProduct(null)}
         />
       )}
+
+      {/* Full-Screen Neon-Green Mobile Menu */}
+      <MobileMenu
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onGoHome={goHome}
+      />
 
       {/* Fixed Bottom Neon-Green Announcement Ticker */}
       <Ticker />
