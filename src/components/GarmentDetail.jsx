@@ -16,16 +16,15 @@ export default function GarmentDetail({
   onClose,
   onOpenAvailability,
   isAvailabilityOpen,
+  onShowToast,
 }) {
   const [view, setView] = useState("front");
   const [isRotating, setIsRotating] = useState(false);
   const [autoSpin, setAutoSpin] = useState(false);
   const [displayAngle, setDisplayAngle] = useState(0);
-  const [toast, setToast] = useState(null);
 
   const containerRef = useRef(null);
-  const toastTimerRef = useRef(null);
-  const toastRef = useRef(null);
+  const orderRedirectTimerRef = useRef(null);
   const stageRef = useRef(null);
   const garmentRef = useRef(null);
   const pivotRef = useRef(null);
@@ -382,33 +381,27 @@ export default function GarmentDetail({
     });
   }, [activeIndex, products, product, total]);
 
-  const showToast = useCallback((type, productName) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({
-      id: Date.now(),
-      type,
-      label: type === "order" ? "Order Placed" : "Added to Cart",
-      productName,
-    });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 2600);
-  }, []);
-
-  useEffect(() => {
-    if (!toast || !toastRef.current || prefersReducedMotion()) return;
-    gsap.fromTo(
-      toastRef.current,
-      { opacity: 0, y: -20 },
-      { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }
-    );
-  }, [toast]);
-
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (orderRedirectTimerRef.current) {
+        clearTimeout(orderRedirectTimerRef.current);
+      }
     };
   }, []);
+
+  const handleAddToCart = () => {
+    onShowToast?.("cart", product.name);
+  };
+
+  const handleOrderNow = () => {
+    onShowToast?.("order", product.name);
+    if (orderRedirectTimerRef.current) {
+      clearTimeout(orderRedirectTimerRef.current);
+    }
+    orderRedirectTimerRef.current = setTimeout(() => {
+      handleClose();
+    }, 950);
+  };
 
   if (!product) return null;
 
@@ -420,25 +413,6 @@ export default function GarmentDetail({
       aria-modal="true"
       aria-label={`${product.name} 3D detail view`}
     >
-      {/* Top Toast Notification (Added to Cart / Order Placed) */}
-      {toast && (
-        <button
-          ref={toastRef}
-          key={toast.id}
-          type="button"
-          onClick={() => setToast(null)}
-          role="status"
-          aria-live="polite"
-          className="fixed top-4 left-1/2 z-[120] flex -translate-x-1/2 cursor-pointer items-center gap-2.5 border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2.5 font-mono text-[10px] tracking-[0.16em] text-[#F5F2EB] uppercase shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)] sm:top-5 sm:px-5 sm:text-[11px]"
-        >
-          <span className="inline-block h-2 w-2 rounded-full bg-[#7BFF00]" />
-          <span className="font-semibold text-[#7BFF00]">{toast.label}</span>
-          <span className="hidden text-[#F5F2EB]/45 sm:inline">—</span>
-          <span className="hidden max-w-[200px] truncate text-[#F5F2EB]/85 sm:inline">
-            {toast.productName}
-          </span>
-        </button>
-      )}
       {/* Detail Top Bar */}
       <header className="relative z-10 flex items-center justify-between border-b border-[#0A0A0A]/8 bg-[#F5F2EB]/92 px-5 py-3.5 shadow-[0_6px_24px_-10px_rgba(10,10,10,0.16)] backdrop-blur-sm sm:px-10 sm:py-4">
         <div className="flex items-center gap-4">
@@ -694,7 +668,7 @@ export default function GarmentDetail({
         <div className="mt-3.5 flex w-full max-w-[340px] items-center gap-2.5 sm:mt-4 sm:max-w-[380px]">
           <button
             type="button"
-            onClick={() => showToast("cart", product.name)}
+            onClick={handleAddToCart}
             className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 border border-[#0A0A0A] bg-transparent px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#0A0A0A] uppercase transition-colors hover:bg-[#0A0A0A]/8 sm:text-[11px]"
           >
             <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -703,7 +677,7 @@ export default function GarmentDetail({
 
           <button
             type="button"
-            onClick={() => showToast("order", product.name)}
+            onClick={handleOrderNow}
             className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 border border-[#0A0A0A] bg-[#0A0A0A] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F5F2EB] uppercase transition-colors hover:bg-[#7BFF00] hover:text-[#0A0A0A] sm:text-[11px]"
           >
             <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
