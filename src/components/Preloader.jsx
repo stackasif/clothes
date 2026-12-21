@@ -143,20 +143,20 @@ export default function Preloader({ onComplete }) {
         {/* Welcome Headline */}
         <h1
           ref={lineRef}
-          className="mt-7 max-w-xl text-center font-sans text-2xl font-medium tracking-[-0.025em] text-[#F5F2EB] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
+          className="mt-3 max-w-xl text-center font-sans text-2xl font-medium tracking-[-0.025em] text-[#F5F2EB] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
         >
           Welcome to Sarfraz Clothing Store
         </h1>
 
         <p
           ref={subRef}
-          className="mt-3 font-mono text-[10px] tracking-[0.26em] text-[#F5F2EB]/75 uppercase sm:text-[11px]"
+          className="mt-1.5 font-mono text-[10px] tracking-[0.26em] text-[#F5F2EB]/75 uppercase sm:text-[11px]"
         >
           Archive 04 — Digital Showroom
         </p>
 
         {/* Hairline Neon-Green Loading Bar & Counter */}
-        <div className="mt-10 w-full max-w-[260px]">
+        <div className="mt-6 w-full max-w-[260px]">
           <div className="relative h-[1.5px] w-full overflow-hidden bg-[#F5F2EB]/25">
             <div
               ref={barRef}
