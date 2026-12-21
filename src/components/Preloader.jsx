@@ -143,9 +143,13 @@ export default function Preloader({ onComplete }) {
         {/* Welcome Headline */}
         <h1
           ref={lineRef}
-          className="mt-3 max-w-xl text-center font-sans text-2xl font-medium tracking-[-0.025em] text-[#F5F2EB] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
+          className="mt-3 max-w-2xl text-center font-sans text-2xl font-normal leading-snug tracking-[-0.02em] text-[#F5F2EB]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
         >
-          Welcome to Sarfraz Clothing Store
+          Welcome to{" "}
+          <span className="mx-1 inline-block -skew-x-6 bg-[#7BFF00] px-2.5 py-0.5 font-semibold italic tracking-[-0.03em] text-[#0A0A0A] shadow-[0_8px_28px_-6px_rgba(123,255,0,0.45)] sm:px-3.5">
+            Sarfraz Clothing
+          </span>{" "}
+          Store
         </h1>
 
         <p
