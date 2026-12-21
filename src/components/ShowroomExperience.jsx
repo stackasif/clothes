@@ -31,7 +31,7 @@ export default function ShowroomExperience() {
 
       {/* Minimal Editorial Header */}
       <header
-        className={`relative z-20 flex items-center justify-between px-5 pt-5 transition-opacity duration-300 sm:px-10 sm:pt-7 ${
+        className={`relative z-20 flex items-center justify-between border-b border-[#0A0A0A]/8 bg-[#F5F2EB]/92 px-5 py-3.5 shadow-[0_6px_24px_-10px_rgba(10,10,10,0.16)] backdrop-blur-sm transition-opacity duration-300 sm:px-10 sm:py-4 ${
           isDetailOpen ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >

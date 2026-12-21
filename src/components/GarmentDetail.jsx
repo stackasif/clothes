@@ -390,7 +390,7 @@ export default function GarmentDetail({
       aria-label={`${product.name} 3D detail view`}
     >
       {/* Detail Top Bar */}
-      <header className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-7">
+      <header className="relative z-10 flex items-center justify-between border-b border-[#0A0A0A]/8 bg-[#F5F2EB]/92 px-5 py-3.5 shadow-[0_6px_24px_-10px_rgba(10,10,10,0.16)] backdrop-blur-sm sm:px-10 sm:py-4">
         <div className="flex items-center gap-4">
           <BrandLogo
             theme="light"
