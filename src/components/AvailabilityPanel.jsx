@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { X } from "lucide-react";
 
@@ -13,6 +13,29 @@ const LEVEL_STYLES = {
 export default function AvailabilityPanel({ product, onClose }) {
   const backdropRef = useRef(null);
   const panelRef = useRef(null);
+
+  const handleClose = useCallback(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      onClose();
+      return;
+    }
+
+    const tl = gsap.timeline({ onComplete: onClose });
+    tl.to(panelRef.current, {
+      opacity: 0,
+      y: 16,
+      duration: 0.22,
+      ease: "power2.in",
+    }).to(
+      backdropRef.current,
+      { opacity: 0, duration: 0.18, ease: "power2.in" },
+      "<"
+    );
+  }, [onClose]);
 
   useEffect(() => {
     if (!product) return;
@@ -52,31 +75,7 @@ export default function AvailabilityPanel({ product, onClose }) {
       window.removeEventListener("keydown", handleKey, true);
       ctx.revert();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product?.id]);
-
-  const handleClose = () => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      onClose();
-      return;
-    }
-
-    const tl = gsap.timeline({ onComplete: onClose });
-    tl.to(panelRef.current, {
-      opacity: 0,
-      y: 16,
-      duration: 0.22,
-      ease: "power2.in",
-    }).to(
-      backdropRef.current,
-      { opacity: 0, duration: 0.18, ease: "power2.in" },
-      "<"
-    );
-  };
+  }, [product, handleClose]);
 
   if (!product) return null;
 
