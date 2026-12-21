@@ -137,7 +137,7 @@ export default function Preloader({ onComplete }) {
       <div className="relative z-10 flex flex-col items-center">
         {/* Uploaded Sarfraz S Logo Mark */}
         <div ref={markRef}>
-          <BrandLogo theme="dark" showWordmark={false} size="lg" />
+          <BrandLogo theme="dark" showWordmark={false} size="sm" />
         </div>
 
         {/* Welcome Headline */}
