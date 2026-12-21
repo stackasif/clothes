@@ -9,6 +9,7 @@ export default function Preloader({ onComplete }) {
   const [done, setDone] = useState(false);
 
   const rootRef = useRef(null);
+  const bgRef = useRef(null);
   const markRef = useRef(null);
   const lineRef = useRef(null);
   const subRef = useRef(null);
@@ -37,6 +38,12 @@ export default function Preloader({ onComplete }) {
           onComplete?.();
         },
       });
+
+      gsap.fromTo(
+        bgRef.current,
+        { scale: 1.09, opacity: 0.7 },
+        { scale: 1, opacity: 1, duration: 2.3, ease: "power2.out" }
+      );
 
       tl.fromTo(
         markRef.current,
@@ -100,48 +107,72 @@ export default function Preloader({ onComplete }) {
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0A0A0A] px-6 text-[#F5F2EB] select-none"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#0A0A0A] px-6 text-[#F5F2EB] select-none"
       role="status"
       aria-live="polite"
       aria-label="Loading Sarfraz Clothing Store"
     >
-      {/* Uploaded Sarfraz S Logo Mark */}
-      <div ref={markRef}>
-        <BrandLogo theme="dark" showWordmark={false} size="lg" />
-      </div>
+      {/* Full-bleed background photo with subtle slow zoom */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={bgRef}
+        src="/images/preloader-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+      />
 
-      {/* Welcome Headline */}
-      <h1
-        ref={lineRef}
-        className="mt-7 max-w-xl text-center font-sans text-2xl font-medium tracking-[-0.025em] text-[#F5F2EB] sm:text-4xl"
-      >
-        Welcome to Sarfraz Clothing Store
-      </h1>
+      {/* Dark cinematic scrim & vignette for crisp text readability */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[#0A0A0A]/55"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at center, rgba(10,10,10,0.28) 0%, rgba(10,10,10,0.78) 100%)",
+        }}
+        aria-hidden="true"
+      />
 
-      <p
-        ref={subRef}
-        className="mt-3 font-mono text-[10px] tracking-[0.26em] text-[#F5F2EB]/50 uppercase sm:text-[11px]"
-      >
-        Archive 04 — Digital Showroom
-      </p>
-
-      {/* Hairline Neon-Green Loading Bar & Counter */}
-      <div className="mt-10 w-full max-w-[260px]">
-        <div className="relative h-[1.5px] w-full overflow-hidden bg-[#F5F2EB]/15">
-          <div
-            ref={barRef}
-            className="h-full w-full origin-left bg-[#7BFF00]"
-            style={{ transform: "scaleX(0)" }}
-          />
+      {/* Foreground Content */}
+      <div className="relative z-10 flex flex-col items-center">
+        {/* Uploaded Sarfraz S Logo Mark */}
+        <div ref={markRef}>
+          <BrandLogo theme="dark" showWordmark={false} size="lg" />
         </div>
-        <div
-          ref={counterRef}
-          className="mt-3 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#F5F2EB]/55 uppercase"
+
+        {/* Welcome Headline */}
+        <h1
+          ref={lineRef}
+          className="mt-7 max-w-xl text-center font-sans text-2xl font-medium tracking-[-0.025em] text-[#F5F2EB] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-4xl"
         >
-          <span>Loading Rack</span>
-          <span className="tabular-nums text-[#7BFF00]">
-            {String(percent).padStart(3, "0")}%
-          </span>
+          Welcome to Sarfraz Clothing Store
+        </h1>
+
+        <p
+          ref={subRef}
+          className="mt-3 font-mono text-[10px] tracking-[0.26em] text-[#F5F2EB]/75 uppercase sm:text-[11px]"
+        >
+          Archive 04 — Digital Showroom
+        </p>
+
+        {/* Hairline Neon-Green Loading Bar & Counter */}
+        <div className="mt-10 w-full max-w-[260px]">
+          <div className="relative h-[1.5px] w-full overflow-hidden bg-[#F5F2EB]/25">
+            <div
+              ref={barRef}
+              className="h-full w-full origin-left bg-[#7BFF00]"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
+          <div
+            ref={counterRef}
+            className="mt-3 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-[#F5F2EB]/80 uppercase"
+          >
+            <span>Loading Rack</span>
+            <span className="tabular-nums text-[#7BFF00]">
+              {String(percent).padStart(3, "0")}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
